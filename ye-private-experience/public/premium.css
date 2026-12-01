@@ -100,3 +100,10 @@ button:focus-visible, a:focus-visible { outline-color: #a9874f; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Keep the hero title on its intended two lines at desktop, tablet and mobile widths. */
+.hero h1 { font-size: clamp(52px, 6.3vw, 88px); }
+@media (max-width: 620px) {
+  .hero h1 { font-size: clamp(52px, 14vw, 72px); }
+}
