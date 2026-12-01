@@ -75,3 +75,31 @@ footer { min-height: 70px; padding: 18px 6.5%; display: flex; justify-content: s
   td:last-child { font-size: 9px; }
   footer { padding: 17px 6%; font-size: 7px; }
 }
+
+
+/* Match the host console to the YE invitation art direction. */
+:root { --bg: #f4f2ec; --surface: #fffefa; --ink: #171714; --muted: #716f69; --line: #e5e0d5; --blue: #171714; --green: #71896a; --gold: #a9874f; }
+body { background: radial-gradient(ellipse at 50% 0, #e9e1d2 0, #f4f2ec 38rem); }
+.admin-nav { position: sticky; top: 0; z-index: 10; height: 66px; background: #fbfaf6dd; backdrop-filter: blur(18px) saturate(160%); border-bottom-color: #17171412; }
+.back-link { color: #8b6e3c; }
+.admin-main { max-width: 1040px; padding-top: clamp(70px, 10vw, 116px); }
+.admin-main h1 { font-size: clamp(52px, 7.5vw, 88px); }
+.admin-main h1 em { color: var(--gold); }
+.access-form, .guest-panel { border: 1px solid #a9874f24; border-radius: 24px; background: linear-gradient(150deg, #fffefa, #f9f6ee); box-shadow: 0 22px 60px #211b0d0b; }
+.access-form { padding: clamp(20px, 4vw, 30px); }
+.access-row input { min-height: 48px; border-color: #ded8cb; border-radius: 13px; }
+.access-row input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px #a9874f1f; }
+.access-row button { min-height: 48px; padding-inline: 20px; background: #171714; transition: transform .2s, background .2s; }
+.access-row button:hover:not(:disabled) { background: #39362f; transform: translateY(-1px); }
+.access-help code { background: #eee8db; color: #665538; }
+.guest-panel { margin-top: 38px; padding: clamp(20px, 4vw, 30px); }
+.totals i { background: #8b9b75; }
+.list-actions { border-color: #e7e1d5; }
+.list-actions button { border-radius: 999px; }
+.list-actions button:last-child { background: #171714; color: #fffefa; }
+.table-wrap { border-color: #e7e1d5; }
+th { color: #8b7957; }
+td { border-color: #eee9df; }
+.attendance i { background: #8b9b75; }
+footer { background: #171714; color: #c3beb2; border-color: #ffffff1c; }
+@media (max-width: 600px) { .admin-main { padding-top: 70px; } .admin-main h1 { font-size: clamp(47px, 12vw, 64px); } .access-row button { border-radius: 999px; } .guest-panel { border-radius: 19px; } }
