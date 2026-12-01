@@ -1,0 +1,376 @@
+(() => {
+  'use strict';
+
+  const EVENT = {
+    title: 'YE — Private Experience',
+    description: 'Festa privada organizada por YE.\nKilamba Bloco Q, Edifício 12, piso 12, apt 31, Kilamba, Luanda, Angola.',
+    start: new Date('2026-12-22T16:00:00+01:00'),
+    address: 'Kilamba Bloco Q Edifício 12, piso 12, apt 31, Kilamba, Luanda Province, Angola',
+  };
+  const RSVP_ENDPOINT = '/api/rsvp';
+  const $ = (selector) => document.querySelector(selector);
+  const intro = $('#intro');
+  const main = $('#main-content');
+  const toast = $('#toast');
+  const statusBox = $('#rsvp-status');
+  const statusText = $('#rsvp-status-text');
+  const submitButton = $('#submit-rsvp');
+  let toastTimer;
+  let selectedAttendance = null;
+  let serviceReady = false;
+
+  function announce(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  $('#open-invite').addEventListener('click', () => {
+    intro.classList.add('hidden');
+    main.inert = false;
+    main.classList.add('visible');
+    document.body.classList.add('invitation-open');
+    window.setTimeout(() => {
+      intro.hidden = true;
+      $('#hero-title').focus({ preventScroll: true });
+    }, 900);
+  });
+
+  const revealObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries, observer) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      }), { threshold: 0.13 })
+    : null;
+  document.querySelectorAll('.reveal').forEach((element) => {
+    if (revealObserver) revealObserver.observe(element);
+    else element.classList.add('in-view');
+  });
+
+  const countdownParts = { days: $('#days'), hours: $('#hours'), minutes: $('#minutes'), seconds: $('#seconds') };
+  function updateCountdown() {
+    let remaining = Math.max(0, EVENT.start.getTime() - Date.now());
+    const days = Math.floor(remaining / 86400000); remaining %= 86400000;
+    const hours = Math.floor(remaining / 3600000); remaining %= 3600000;
+    const minutes = Math.floor(remaining / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    countdownParts.days.textContent = String(days).padStart(3, '0');
+    countdownParts.hours.textContent = String(hours).padStart(2, '0');
+    countdownParts.minutes.textContent = String(minutes).padStart(2, '0');
+    countdownParts.seconds.textContent = String(seconds).padStart(2, '0');
+    if (EVENT.start.getTime() <= Date.now()) $('#countdown-foot').textContent = 'A EXPERIÊNCIA COMEÇOU · ANGOLA';
+  }
+  updateCountdown();
+  window.setInterval(updateCountdown, 1000);
+
+  const progress = $('#scroll-progress');
+  let scrollQueued = false;
+  window.addEventListener('scroll', () => {
+    if (scrollQueued) return;
+    scrollQueued = true;
+    window.requestAnimationFrame(() => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      scrollQueued = false;
+    });
+  }, { passive: true });
+
+  function invitationUrl() { return window.location.href.split('#')[0]; }
+  async function shareInvitation() {
+    const shareData = {
+      title: EVENT.title,
+      text: 'Tens um convite para YE — Private Experience. 22 de dezembro de 2026, às 16:00, em Kilamba, Luanda.',
+      url: invitationUrl(),
+    };
+    if (navigator.share) {
+      try { await navigator.share(shareData); }
+      catch (error) { if (error.name !== 'AbortError') announce('Não foi possível abrir a partilha neste dispositivo.'); }
+    } else if (navigator.clipboard?.writeText) {
+      try { await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`); announce('Convite copiado. Já podes partilhá-lo.'); }
+      catch { announce('A partilha não está disponível neste browser.'); }
+    } else announce('Copia o endereço desta página para partilhar o convite.');
+  }
+  $('#share-top').addEventListener('click', shareInvitation);
+  $('#share-bottom').addEventListener('click', shareInvitation);
+
+  $('#copy-address').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(EVENT.address); announce('Morada copiada.'); }
+    catch { announce(EVENT.address); }
+  });
+
+  function calendarDate(date) { return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
+  $('#calendar-button').addEventListener('click', () => {
+    const calendar = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//YE//Private Experience//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT', 'UID:ye-private-experience-20261222@invitation.local', `DTSTAMP:${calendarDate(new Date())}`,
+      `DTSTART:${calendarDate(EVENT.start)}`, `SUMMARY:${EVENT.title}`,
+      `DESCRIPTION:${EVENT.description.replace(/\n/g, '\\n')}`, `LOCATION:${EVENT.address.replace(/,/g, '\\,')}`,
+      'END:VEVENT', 'END:VCALENDAR',
+    ].join('\r\n');
+    const blob = new Blob([calendar], { type: 'text/calendar;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'YE-Private-Experience-2026-12-22.ics';
+    document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(link.href);
+    announce('Ficheiro de calendário preparado.');
+  });
+
+  async function checkRsvpService() {
+    try {
+      const response = await fetch(RSVP_ENDPOINT, { headers: { Accept: 'application/json' } });
+      const data = await response.json();
+      serviceReady = response.ok && data.ready === true;
+    } catch { serviceReady = false; }
+    statusBox.classList.toggle('ready', serviceReady);
+    statusBox.classList.toggle('error', !serviceReady);
+    statusText.textContent = serviceReady
+      ? 'Confirmações ligadas. A tua resposta ficará visível para o anfitrião.'
+      : 'Lista ainda desligada. As respostas não serão registadas até o anfitrião ligar o serviço.';
+  }
+  checkRsvpService();
+
+  const rankNames = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'Valete', 'Dama', 'Rei', 'Ás'];
+  const suits = [
+    { name: 'Copas', symbol: '♥', color: 'red' },
+    { name: 'Ouros', symbol: '♦', color: 'red' },
+    { name: 'Paus', symbol: '♣', color: 'black' },
+    { name: 'Espadas', symbol: '♠', color: 'black' },
+  ];
+  const looks = [
+    ['Noite em preto', 'Preto da cabeça aos pés, com uma silhueta limpa e um único detalhe que chame a atenção.', 'MONOCROMÁTICO · MARCANTE'],
+    ['Um toque de ouro', 'Base escura e um apontamento dourado nos acessórios, nos sapatos ou no acabamento.', 'PRETO · METALIZADO'],
+    ['Alfaiataria relaxada', 'Uma peça de corte cuidado combinada com algo descontraído. Elegante sem parecer demasiado formal.', 'ESTRUTURA · CONFORTO'],
+    ['Branco inesperado', 'Um look claro ou uma peça branca como contraste. Uma ideia para quem gosta de quebrar o óbvio.', 'CLARO · CONTRASTE'],
+    ['Textura à meia-luz', 'Mistura duas texturas — por exemplo, mate e brilhante — mantendo a paleta simples.', 'TEXTURA · SUBTILEZA'],
+    ['Uma peça protagonista', 'Escolhe uma peça especial e deixa que ela faça o trabalho. O resto pode ficar discreto.', 'UMA PEÇA · ATITUDE'],
+    ['Tom sobre tom', 'Combina diferentes tons de uma mesma cor para um resultado tranquilo, mas bem pensado.', 'TONAL · CONTIDO'],
+    ['Brilho sem excesso', 'Um detalhe acetinado, metálico ou luminoso dá presença ao look sem precisar de dominar tudo.', 'BRILHO · EQUILÍBRIO'],
+    ['Clássico com twist', 'Parte de uma combinação clássica e acrescenta um detalhe inesperado que tenha a tua assinatura.', 'CLÁSSICO · PESSOAL'],
+    ['Contraste de formas', 'Experimenta equilibrar uma peça mais estruturada com outra fluida ou mais leve.', 'FORMA · MOVIMENTO'],
+    ['Acessório em foco', 'Mantém o conjunto simples e escolhe um acessório para ser o ponto de conversa.', 'DETALHE · IDENTIDADE'],
+    ['O teu próprio código', 'Ignora a tendência: escolhe aquilo em que te sentes melhor e acrescenta um detalhe só teu.', 'LIVRE · AUTÊNTICO'],
+  ];
+  const cardStack = $('#card-stack');
+  const cardResult = $('#card-result');
+  const drawnCard = $('#drawn-card');
+  const cardPrompt = $('#deck-prompt');
+  function revealCard(button) {
+    const rank = Math.floor(Math.random() * rankNames.length);
+    const suit = Math.floor(Math.random() * suits.length);
+    const prompt = Math.floor(Math.random() * looks.length);
+    const cardName = `${rankNames[rank]} de ${suits[suit].name}`;
+    const suitColor = suits[suit].color;
+    cardStack.querySelectorAll('.playing-card').forEach((card) => {
+      card.disabled = true;
+      card.classList.remove('is-selected');
+    });
+    cardStack.classList.add('has-selection');
+    button.classList.add('is-selected');
+    drawnCard.className = `drawn-card ${suitColor}`;
+    drawnCard.setAttribute('aria-label', `${cardName}, ${suits[suit].symbol}`);
+    drawnCard.innerHTML = `<span class="drawn-corner">${rankNames[rank]}<b>${suits[suit].symbol}</b></span><span class="drawn-center">${suits[suit].symbol}</span><span class="drawn-corner bottom">${rankNames[rank]}<b>${suits[suit].symbol}</b></span>`;
+    $('#card-result-title').textContent = looks[prompt][0];
+    $('#card-result-copy').textContent = looks[prompt][1];
+    $('#look-details').textContent = looks[prompt][2];
+    cardPrompt.textContent = `Saiu ${cardName}. Uma sugestão, se te apetecer.`;
+    cardResult.hidden = false;
+  }
+  cardStack.querySelectorAll('.playing-card').forEach((button) => {
+    button.addEventListener('click', () => revealCard(button));
+  });
+  $('#card-redraw').addEventListener('click', () => {
+    cardResult.hidden = true;
+    cardPrompt.textContent = 'Toca numa carta para a revelar.';
+    cardStack.querySelectorAll('.playing-card').forEach((card) => {
+      card.disabled = false;
+      card.classList.remove('is-selected');
+    });
+    cardStack.classList.remove('has-selection');
+    cardStack.querySelector('.playing-card').focus();
+  });
+
+  const form = $('#rsvp-form');
+  const nameInput = $('#guest-name');
+  const result = $('#rsvp-result');
+  const choice = $('#rsvp-choice');
+  const answerLabel = $('#selected-label');
+  function chooseAttendance(value) {
+    selectedAttendance = value;
+    answerLabel.textContent = value === 'yes' ? 'A tua resposta: Vou conseguir' : 'A tua resposta: Não vou conseguir';
+    choice.hidden = true;
+    form.hidden = false;
+    result.hidden = true;
+    nameInput.focus();
+  }
+  choice.querySelectorAll('[data-attendance]').forEach((button) => {
+    button.addEventListener('click', () => chooseAttendance(button.dataset.attendance));
+  });
+  $('#change-answer').addEventListener('click', () => {
+    form.hidden = true;
+    choice.hidden = false;
+    choice.querySelector(`[data-attendance="${selectedAttendance}"]`).focus();
+  });
+
+  function setError(input, message, target) {
+    target.textContent = message;
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+  }
+
+  function inviteSvg(name) {
+    const safeName = name.replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
+    })[character]);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+      <defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f3f2ef"/></linearGradient><radialGradient id="glow"><stop stop-color="#d8c6a2" stop-opacity=".32"/><stop offset="1" stop-color="#d8c6a2" stop-opacity="0"/></radialGradient></defs>
+      <rect width="1080" height="1350" fill="url(#paper)"/><circle cx="820" cy="360" r="410" fill="url(#glow)"/>
+      <rect x="42" y="42" width="996" height="1266" rx="26" fill="none" stroke="#c2a878" stroke-width="2"/><rect x="58" y="58" width="964" height="1234" rx="19" fill="none" stroke="#c2a878" stroke-opacity=".38"/>
+      <text x="540" y="150" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="42" font-weight="700" letter-spacing="-4">YE<tspan baseline-shift="super" font-size="15" letter-spacing="0">®</tspan></text>
+      <text x="540" y="204" text-anchor="middle" fill="#74747a" font-family="Arial,sans-serif" font-size="16" letter-spacing="4">PRIVATE EXPERIENCE · LUANDA</text>
+      <line x1="420" y1="265" x2="660" y2="265" stroke="#c2a878" stroke-width="2"/>
+      <text x="540" y="385" text-anchor="middle" fill="#8b7044" font-family="Arial,sans-serif" font-size="18" letter-spacing="5">CONVITE PESSOAL</text>
+      <text x="540" y="475" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="40">YE convida</text>
+      <text x="540" y="595" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="72" font-weight="600" textLength="900" lengthAdjust="spacingAndGlyphs">${safeName}</text>
+      <text x="540" y="670" text-anchor="middle" fill="#6e6e73" font-family="Arial,sans-serif" font-size="25">para uma experiência privada.</text>
+      <text x="540" y="812" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="24" font-weight="600" letter-spacing="2">22 DE DEZEMBRO, 2026 · 16:00</text>
+      <text x="540" y="895" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="24" font-weight="600">KILAMBA, BLOCO Q</text>
+      <text x="540" y="940" text-anchor="middle" fill="#6e6e73" font-family="Arial,sans-serif" font-size="20">Edifício 12 · piso 12 · apt 31</text>
+      <text x="540" y="978" text-anchor="middle" fill="#6e6e73" font-family="Arial,sans-serif" font-size="20">Kilamba · Luanda · Angola</text>
+      <rect x="125" y="1080" width="830" height="1" fill="#d5d0c6"/>
+      <text x="540" y="1144" text-anchor="middle" fill="#8b7044" font-family="Arial,sans-serif" font-size="17" letter-spacing="3">PRESENÇA CONFIRMADA</text>
+      <text x="540" y="1190" text-anchor="middle" fill="#85858b" font-family="Arial,sans-serif" font-size="16">Podes partilhar este convite com a tua família.</text>
+      <text x="540" y="1250" text-anchor="middle" fill="#a2a0a0" font-family="Arial,sans-serif" font-size="13" letter-spacing="3">YE · 22.12.2026</text>
+    </svg>`;
+  }
+
+  async function personalInvitePng(name) {
+    const svgBlob = new Blob([inviteSvg(name)], { type: 'image/svg+xml;charset=utf-8' });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    try {
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = svgUrl;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      return await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    } finally { URL.revokeObjectURL(svgUrl); }
+  }
+
+  function nameFilePart(name) {
+    return name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 40) || 'convidado';
+  }
+
+  async function downloadPersonalInvite(name) {
+    try {
+      const png = await personalInvitePng(name);
+      if (!png) throw new Error('Não foi possível preparar a imagem.');
+      const url = URL.createObjectURL(png);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `convite-ye-${nameFilePart(name)}.png`;
+      document.body.append(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      announce('Convite pessoal guardado como imagem.');
+    } catch { announce('Não foi possível preparar a imagem neste dispositivo.'); }
+  }
+
+  async function sharePersonalInvite(name) {
+    const shareData = {
+      title: `Convite pessoal de ${name} · YE`,
+      text: `A presença de ${name} está confirmada para YE — Private Experience. 22 de dezembro de 2026, às 16:00, em Kilamba, Luanda.`,
+      url: invitationUrl(),
+    };
+    try {
+      const png = await personalInvitePng(name);
+      const file = png && new File([png], `convite-ye-${nameFilePart(name)}.png`, { type: 'image/png' });
+      if (navigator.share && file && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ title: shareData.title, text: shareData.text, files: [file] });
+      } else if (navigator.share) await navigator.share(shareData);
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
+        announce('Texto do convite copiado. Também podes guardar a imagem.');
+      } else announce('Guarda a imagem do convite para a partilhares.');
+    } catch (error) {
+      if (error.name !== 'AbortError') announce('Não foi possível abrir a partilha neste dispositivo.');
+    }
+  }
+
+  function showPersonalInvite(name) {
+    const card = document.createElement('article');
+    card.className = 'personal-invite';
+    const overline = document.createElement('p');
+    overline.className = 'eyebrow personal-invite-kicker';
+    overline.textContent = 'YE · CONVITE PESSOAL';
+    const title = document.createElement('h3');
+    title.textContent = `A tua presença está confirmada, ${name}.`;
+    const copy = document.createElement('p');
+    copy.className = 'personal-invite-copy';
+    copy.textContent = 'Guarda este convite com o teu nome ou partilha-o com a tua família.';
+    const details = document.createElement('p');
+    details.className = 'personal-invite-details';
+    details.textContent = '22 de dezembro de 2026 · 16:00 · Kilamba, Bloco Q · Edifício 12, piso 12, apt 31';
+    const actions = document.createElement('div');
+    actions.className = 'personal-invite-actions';
+    const shareButton = document.createElement('button');
+    shareButton.type = 'button'; shareButton.className = 'personal-invite-share';
+    shareButton.textContent = 'PARTILHAR CONVITE';
+    shareButton.addEventListener('click', () => sharePersonalInvite(name));
+    const saveButton = document.createElement('button');
+    saveButton.type = 'button'; saveButton.className = 'personal-invite-save';
+    saveButton.textContent = 'GUARDAR COMO IMAGEM';
+    saveButton.addEventListener('click', () => downloadPersonalInvite(name));
+    actions.append(shareButton, saveButton);
+    card.append(overline, title, copy, details, actions);
+    result.replaceChildren(card);
+    result.tabIndex = -1;
+    result.hidden = false;
+    result.focus({ preventScroll: true });
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    const validName = name.length >= 2;
+    setError(nameInput, validName ? '' : 'Indica o teu nome (pelo menos 2 caracteres).', $('#name-error'));
+    if (!validName) { nameInput.focus(); return; }
+    if (!serviceReady) {
+      result.textContent = 'Ainda não conseguimos registar a tua resposta. O anfitrião precisa de ligar o serviço de confirmações.';
+      result.hidden = false;
+      return;
+    }
+    submitButton.disabled = true;
+    submitButton.querySelector('span:first-child').textContent = 'A REGISTAR…';
+    try {
+      const response = await fetch(RSVP_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ name, attending: selectedAttendance === 'yes', website: form.elements.website.value }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Não foi possível registar a resposta.');
+      form.hidden = true;
+      if (selectedAttendance === 'yes') showPersonalInvite(name);
+      else {
+        result.replaceChildren();
+        result.textContent = data.message || 'Resposta registada. Obrigado por responderes.';
+        result.hidden = false;
+      }
+      statusText.textContent = 'Resposta registada e disponível para o anfitrião.';
+    } catch (error) {
+      result.textContent = `${error.message} A tua resposta não foi confirmada.`;
+      result.hidden = false;
+      statusBox.classList.remove('ready');
+      statusBox.classList.add('error');
+      statusText.textContent = 'A resposta não foi registada. Tenta novamente.';
+      submitButton.disabled = false;
+      submitButton.querySelector('span:first-child').textContent = 'TENTAR NOVAMENTE';
+    }
+  });
+})();

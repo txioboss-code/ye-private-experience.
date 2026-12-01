@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="820" viewBox="0 0 720 820" fill="none">
+  <defs>
+    <radialGradient id="aura" cx="0" cy="0" r="1" gradientTransform="matrix(0 342 -280 0 376 385)" gradientUnits="userSpaceOnUse"><stop stop-color="#BB9659" stop-opacity=".25"/><stop offset="1" stop-color="#BB9659" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="129" x2="567" y1="175" y2="676" gradientUnits="userSpaceOnUse"><stop stop-color="#F1DDAA"/><stop offset=".17" stop-color="#A47E42"/><stop offset=".39" stop-color="#E6CE94"/><stop offset=".7" stop-color="#8F713E"/><stop offset="1" stop-color="#D7B97A"/></linearGradient>
+    <linearGradient id="paper" x1="158" x2="567" y1="174" y2="679" gradientUnits="userSpaceOnUse"><stop stop-color="#171612"/><stop offset=".52" stop-color="#0D0D0C"/><stop offset="1" stop-color="#11100D"/></linearGradient>
+    <linearGradient id="fold" x1="360" x2="655" y1="545" y2="678" gradientUnits="userSpaceOnUse"><stop stop-color="#AA8649" stop-opacity=".04"/><stop offset=".5" stop-color="#CFAD6C" stop-opacity=".24"/><stop offset="1" stop-color="#E5CE99" stop-opacity=".04"/></linearGradient>
+    <filter id="shadow" x="30" y="33" width="660" height="756" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="24"/></filter>
+    <filter id="soft" x="31" y="57" width="658" height="707" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="14"/></filter>
+    <pattern id="grain" width="64" height="64" patternUnits="userSpaceOnUse"><circle cx="5" cy="12" r=".65" fill="#E7D7B7" fill-opacity=".15"/><circle cx="31" cy="38" r=".5" fill="#E7D7B7" fill-opacity=".14"/><circle cx="53" cy="7" r=".45" fill="#E7D7B7" fill-opacity=".1"/><circle cx="17" cy="58" r=".6" fill="#E7D7B7" fill-opacity=".1"/><circle cx="59" cy="51" r=".5" fill="#E7D7B7" fill-opacity=".12"/></pattern>
+  </defs>
+  <ellipse cx="370" cy="405" fill="url(#aura)" rx="300" ry="360"/>
+  <ellipse cx="361" cy="721" fill="#000" fill-opacity=".74" rx="225" ry="24" filter="url(#shadow)"/>
+  <circle cx="359" cy="411" r="294" stroke="#C9A768" stroke-opacity=".12"/>
+  <circle cx="359" cy="411" r="309" stroke="#C9A768" stroke-opacity=".07" stroke-dasharray="1 8"/>
+  <g transform="rotate(-8 360 400)">
+    <rect x="139" y="119" width="442" height="582" rx="5" fill="#000" fill-opacity=".58" filter="url(#soft)"/>
+    <rect x="155.5" y="120.5" width="409" height="579" rx="2.5" fill="url(#paper)" stroke="url(#metal)"/>
+    <rect x="165" y="130" width="390" height="560" rx="1" stroke="#D8BB7E" stroke-opacity=".35"/>
+    <rect x="166" y="131" width="388" height="558" fill="url(#grain)" opacity=".55"/>
+    <path d="M174 139h24m-24 0v24m372-24h-24m24 0v24M174 681h24m-24 0v-24m372 24h-24m24 0v-24" stroke="url(#metal)" stroke-width="1.2"/>
+    <path d="M360 167c-4-7-15-2-10 5 4 5 10 8 10 8s6-3 10-8c5-7-6-12-10-5Z" fill="#D8BC7B" fill-opacity=".8"/>
+    <path d="M360 190v28" stroke="#C3A365" stroke-opacity=".45"/>
+    <text x="360" y="259" fill="#B5AA94" font-family="Arial,sans-serif" font-size="9" letter-spacing="3.2" text-anchor="middle">UM CONVITE PESSOAL</text>
+    <path d="M249 284h74m74 0h74" stroke="#A98950" stroke-opacity=".55"/>
+    <path d="m360 279 5 5-5 5-5-5 5-5Z" stroke="#D7BB7A" stroke-opacity=".8"/>
+    <text x="360" y="431" fill="url(#metal)" font-family="Georgia,serif" font-size="145" letter-spacing="-14" text-anchor="middle">YE</text>
+    <text x="360" y="464" fill="#BDB4A2" font-family="Arial,sans-serif" font-size="9" letter-spacing="4.2" text-anchor="middle">PRIVATE EXPERIENCE</text>
+    <path d="M255 491h210" stroke="#D0AE6C" stroke-opacity=".48"/>
+    <text x="360" y="536" fill="#E6D8BC" font-family="Georgia,serif" font-size="19" text-anchor="middle">Uma noite para lembrar.</text>
+    <text x="360" y="579" fill="#B7A273" font-family="Arial,sans-serif" font-size="8" letter-spacing="2" text-anchor="middle">22 DE DEZEMBRO · 16:00</text>
+    <text x="360" y="601" fill="#8E887C" font-family="Arial,sans-serif" font-size="8" letter-spacing="2.2" text-anchor="middle">KILAMBA · LUANDA</text>
+    <path d="M166 644c64-21 124-17 194 12s128 33 193 8v25H166v-45Z" fill="url(#fold)"/>
+    <circle cx="360" cy="645" r="23" fill="#14120E" stroke="url(#metal)"/>
+    <circle cx="360" cy="645" r="18" stroke="#D9BC7C" stroke-opacity=".35"/>
+    <text x="360" y="652" fill="#D8BC7B" font-family="Georgia,serif" font-size="19" text-anchor="middle">Y</text>
+  </g>
+  <path d="M49 355c28-12 44-12 69-2m484 158c23 13 42 13 67 5" stroke="#D1B274" stroke-opacity=".5" stroke-width=".8"/>
+  <circle cx="87" cy="345" r="2" fill="#E3C47C"/><circle cx="620" cy="521" r="1.5" fill="#E3C47C"/>
+</svg>
