@@ -170,3 +170,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 @media (min-width: 621px) and (max-width: 900px) { .hero { grid-template-columns: 1.12fr .88fr; padding-inline: 7%; } .hero-copy { max-width: 100%; } .hero h1 { font-size: clamp(45px, 7.4vw, 66px); } .hero-art { width: 40vw; } .hero-side-note { display: none; } }
 @media (max-width: 620px) { html { scroll-padding-top: 74px; } .topbar { top: 8px; left: 4%; width: 92%; height: 54px; padding-inline: 17px; } .hero { height: max(700px, 96svh); min-height: 700px; padding-inline: 7%; } .hero h1 { font-size: clamp(41px, 12vw, 68px); } .hero-sub { max-width: 300px; } .hero-art { width: min(78vw, 340px); right: -18%; top: 56%; opacity: .25; } .experience { padding-top: 94px; padding-bottom: 98px; } .experience h2 { font-size: clamp(43px, 10.5vw, 60px); } .detail-card { min-height: 205px; padding: 22px 18px; border-radius: 19px; } .detail-location { min-height: 205px; } .rsvp-section { padding-top: 90px; padding-bottom: 95px; } .rsvp-wrap h2 { font-size: clamp(41px, 10vw, 58px); } }
 @media (prefers-reduced-motion: reduce) { .intro-orbit, .scroll-cue span { animation: none !important; } }
+
+
+/* One typographic and interaction system across the guest experience. */
+:root { --serif: var(--sans); --display: var(--sans); --blue: #171714; --blue-hover: #39362f; }
+.open-invite { box-shadow: 0 8px 26px #a9874f24; }
+.open-invite:hover { box-shadow: 0 10px 26px #a9874f32; }
+.field input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px #a9874f1f; }
+.text-link, .card-redraw { color: #806338; }
+.personal-invite-save:hover { border-color: #b89a64; background: #f7f3e9; }
