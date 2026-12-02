@@ -76,16 +76,32 @@ footer { min-height: 70px; padding: 18px 6.5%; display: flex; justify-content: s
   footer { padding: 17px 6%; font-size: 7px; }
 }
 
-
 /* Match the host console to the YE invitation art direction. */
-:root { --bg: #f4f2ec; --surface: #fffefa; --ink: #171714; --muted: #716f69; --line: #e5e0d5; --blue: #171714; --green: #71896a; --gold: #a9874f; }
+:root {
+  --bg: #f4f2ec;
+  --surface: #fffefa;
+  --ink: #171714;
+  --muted: #716f69;
+  --line: #e5e0d5;
+  --blue: #171714;
+  --green: #71896a;
+  --gold: #a9874f;
+}
 body { background: radial-gradient(ellipse at 50% 0, #e9e1d2 0, #f4f2ec 38rem); }
-.admin-nav { position: sticky; top: 0; z-index: 10; height: 66px; background: #fbfaf6dd; backdrop-filter: blur(18px) saturate(160%); border-bottom-color: #17171412; }
+.admin-nav {
+  position: sticky; top: 0; z-index: 10; height: 66px;
+  background: #fbfaf6dd; backdrop-filter: blur(18px) saturate(160%);
+  border-bottom-color: #17171412;
+}
 .back-link { color: #8b6e3c; }
 .admin-main { max-width: 1040px; padding-top: clamp(70px, 10vw, 116px); }
 .admin-main h1 { font-size: clamp(52px, 7.5vw, 88px); }
 .admin-main h1 em { color: var(--gold); }
-.access-form, .guest-panel { border: 1px solid #a9874f24; border-radius: 24px; background: linear-gradient(150deg, #fffefa, #f9f6ee); box-shadow: 0 22px 60px #211b0d0b; }
+.access-form, .guest-panel {
+  border: 1px solid #a9874f24; border-radius: 24px;
+  background: linear-gradient(150deg, #fffefa, #f9f6ee);
+  box-shadow: 0 22px 60px #211b0d0b;
+}
 .access-form { padding: clamp(20px, 4vw, 30px); }
 .access-row input { min-height: 48px; border-color: #ded8cb; border-radius: 13px; }
 .access-row input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px #a9874f1f; }
@@ -102,13 +118,37 @@ th { color: #8b7957; }
 td { border-color: #eee9df; }
 .attendance i { background: #8b9b75; }
 footer { background: #171714; color: #c3beb2; border-color: #ffffff1c; }
-@media (max-width: 600px) { .admin-main { padding-top: 70px; } .admin-main h1 { font-size: clamp(47px, 12vw, 64px); } .access-row button { border-radius: 999px; } .guest-panel { border-radius: 19px; } }
+@media(max-width:600px) {
+  .admin-main { padding-top: 70px; }
+  .admin-main h1 { font-size: clamp(47px, 12vw, 64px); }
+  .access-row button { border-radius: 999px; }
+  .guest-panel { border-radius: 19px; }
+}
 
-
-/* Keep typography and focus states consistent with the guest invitation. */
-:root { --blue: #171714; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; --display: var(--sans); }
-.back-link { color: #806338; }
-.access-row input:focus { border-color: #a9874f; box-shadow: 0 0 0 4px #a9874f1f; }
-.access-row button, .list-actions button { background: #171714; }
-.access-row button:hover, .list-actions button:hover { background: #39362f; }
+/* Keep the admin panel on the invitation's system typography and focus color. */
+:root { --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; --display: var(--sans); }
+.access-row input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px #a9874f1f; }
 .access-row button:focus-visible, .list-actions button:focus-visible { outline: 3px solid #c5a96f; outline-offset: 3px; }
+
+/* Private host pages share the invitation's charcoal and ivory palette. */
+:root { color-scheme: dark; --bg: #171715; --surface: #201f1b; --ink: #f2eee4; --muted: #c9c3b6; --line: #ffffff2b; --gold: #d2b579; }
+html, body { background: #171715; color: #f2eee4; }
+.admin-nav { border-color: #ffffff2b; color: #c9c3b6; }
+.admin-nav .wordmark, .admin-main h1, .admin-main h2 { color: #f2eee4; }
+.admin-main .intro { color: #c9c3b6; }
+.access-form, .guest-panel { background: #201f1b; border-color: #ffffff2b; color: #f2eee4; }
+.access-row input { background: #171715; border-color: #ffffff45; color: #f2eee4; }
+.access-row button, .list-actions button:last-child { background: #d2b579; color: #171715; }
+.list-actions, .table-wrap, td { border-color: #ffffff2b; }
+th, .eyebrow, .back-link { color: #d2b579; }
+td, .list-actions { color: #c9c3b6; }
+footer { background: #111110; color: #c9c3b6; border-color: #ffffff2b; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #f2eee4; outline-offset: 3px; }
+table { min-width: 760px; }
+.guest-actions { display: flex; align-items: center; gap: 6px; }
+.admin-action { min-height: 48px; padding: 0 12px; border: 1px solid #ffffff40; border-radius: 999px; background: transparent; color: #f2eee4; cursor: pointer; font: 600 8px var(--sans); letter-spacing: .06em; }
+.admin-action.primary { border-color: #d2b579; background: #d2b579; color: #171715; }
+.admin-action.danger { border-color: #b98a82; color: #f2cec8; }
+.admin-action:disabled { opacity: .5; cursor: wait; }
+td input, td select { min-height: 44px; max-width: 160px; padding: 0 8px; border: 1px solid #ffffff40; border-radius: 8px; background: #171715; color: #f2eee4; font: inherit; }
+@media(max-width:600px) { .table-wrap { max-width: calc(100vw - 16%); } }

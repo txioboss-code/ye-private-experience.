@@ -8,8 +8,10 @@ function json(data, status = 200) {
   });
 }
 
+const fullAddress = process.env.EVENT_PRIVATE_ADDRESS;
+
 function storageReady() {
-  return Boolean(process.env.BLOB_STORE_ID && (process.env.VERCEL_OIDC_TOKEN || process.env.BLOB_READ_WRITE_TOKEN));
+  return Boolean(process.env.BLOB_STORE_ID && (process.env.VERCEL_OIDC_TOKEN || process.env.BLOB_READ_WRITE_TOKEN) && fullAddress);
 }
 
 export async function GET(request) {
@@ -42,13 +44,17 @@ export async function POST(request) {
   if (name.length < 2 || name.length > 80 || typeof payload.attending !== 'boolean') {
     return json({ error: 'Confirma o nome e a resposta antes de continuar.' }, 400);
   }
+  const companions = payload.companions === undefined ? 0 : Number(payload.companions);
+  if (!Number.isInteger(companions) || companions < 0 || companions > 2 || (!payload.attending && companions !== 0)) {
+    return json({ error: 'Indica um número válido de acompanhantes.' }, 400);
+  }
 
-  const record = { name, attending: payload.attending, created_at: new Date().toISOString() };
+  const record = { name, attending: payload.attending, companions: payload.attending ? companions : 0, created_at: new Date().toISOString() };
   try {
     await put(`rsvps/${randomUUID()}.json`, JSON.stringify(record), {
       access: 'private', contentType: 'application/json', addRandomSuffix: false,
     });
-    return json({ ok: true, message: 'Resposta registada. Obrigado por responderes.' }, 201);
+    return json({ ok: true, message: 'Resposta registada. Obrigado por responderes.', ...(payload.attending ? { invite: { address: fullAddress } } : {}) }, 201);
   } catch {
     return json({ error: 'O serviço está temporariamente indisponível. A resposta não foi registada.' }, 502);
   }

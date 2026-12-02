@@ -1,5 +1,5 @@
-import { get, list } from '@vercel/blob';
-import { timingSafeEqual } from 'node:crypto';
+import { del, get, list, put } from '@vercel/blob';
+import { validAdminSession } from './lib/admin-session.mjs';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -8,22 +8,40 @@ function json(data, status = 200) {
   });
 }
 
-function tokenMatches(provided, expected) {
-  if (!provided || !expected) return false;
-  const left = Buffer.from(provided);
-  const right = Buffer.from(expected);
-  return left.length === right.length && timingSafeEqual(left, right);
+function serviceReady() {
+  return Boolean(process.env.BLOB_STORE_ID && (process.env.VERCEL_OIDC_TOKEN || process.env.BLOB_READ_WRITE_TOKEN) && process.env.ADMIN_TOKEN?.length >= 32);
+}
+
+function sameOrigin(request) {
+  const origin = request.headers.get('origin');
+  try { return Boolean(origin && new URL(origin).origin === new URL(request.url).origin); }
+  catch { return false; }
+}
+
+function validPathname(value) {
+  return typeof value === 'string' && /^rsvps\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/i.test(value);
+}
+
+async function readRecord(pathname) {
+  const result = await get(pathname, { access: 'private', useCache: false });
+  if (!result?.stream || result.statusCode !== 200) return null;
+  const record = JSON.parse(await new Response(result.stream).text());
+  if (typeof record.name !== 'string' || typeof record.attending !== 'boolean') return null;
+  return { blob: result.blob, record };
+}
+
+async function requestPayload(request) {
+  if (!request.headers.get('content-type')?.toLowerCase().includes('application/json')) throw new Error('Formato de pedido inválido.');
+  try { return await request.json(); } catch { throw new Error('Não foi possível ler os dados enviados.'); }
 }
 
 export async function GET(request) {
   if (request.method !== 'GET') return json({ error: 'Método não permitido.' }, 405);
-  const adminToken = process.env.ADMIN_TOKEN;
-  if (!process.env.BLOB_STORE_ID || !(process.env.VERCEL_OIDC_TOKEN || process.env.BLOB_READ_WRITE_TOKEN) || !adminToken || adminToken.length < 32) {
+  if (!serviceReady()) {
     return json({ error: 'A área do anfitrião ainda não foi configurada.' }, 503);
   }
 
-  const provided = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-  if (!tokenMatches(provided, adminToken)) return json({ error: 'Código de acesso inválido.' }, 401);
+  if (!validAdminSession(request)) return json({ error: 'Sessão do anfitrião inválida ou expirada.' }, 401);
 
   try {
     const blobs = [];
@@ -44,7 +62,7 @@ export async function GET(request) {
           if (!result?.stream) return null;
           const record = JSON.parse(await new Response(result.stream).text());
           if (typeof record.name !== 'string' || typeof record.attending !== 'boolean') return null;
-          return { name: record.name, attending: record.attending, created_at: record.created_at || blob.uploadedAt };
+          return { id: blob.pathname, name: record.name, attending: record.attending, companions: Number.isInteger(record.companions) ? record.companions : 0, created_at: record.created_at || blob.uploadedAt, updated_at: record.updated_at || null };
         } catch { return null; }
       }));
       guests.push(...batch.filter(Boolean));
@@ -54,5 +72,50 @@ export async function GET(request) {
     return json({ guests });
   } catch {
     return json({ error: 'Não foi possível carregar as confirmações.' }, 502);
+  }
+}
+
+export async function PATCH(request) {
+  if (request.method !== 'PATCH') return json({ error: 'Método não permitido.' }, 405);
+  if (!serviceReady()) return json({ error: 'A área do anfitrião ainda não foi configurada.' }, 503);
+  if (!validAdminSession(request)) return json({ error: 'Sessão do anfitrião inválida ou expirada.' }, 401);
+  if (!sameOrigin(request)) return json({ error: 'Origem não autorizada.' }, 403);
+  const pathname = new URL(request.url).searchParams.get('id');
+  if (!validPathname(pathname)) return json({ error: 'Resposta inválida.' }, 400);
+  let payload;
+  try { payload = await requestPayload(request); } catch (error) { return json({ error: error.message }, 400); }
+  const name = typeof payload.name === 'string' ? payload.name.trim() : '';
+  const attending = payload.attending;
+  const companions = Number(payload.companions);
+  if (name.length < 2 || name.length > 80 || typeof attending !== 'boolean' || !Number.isInteger(companions) || companions < 0 || companions > 2 || (!attending && companions !== 0)) {
+    return json({ error: 'Confirma o nome, a resposta e o número de acompanhantes.' }, 400);
+  }
+  try {
+    const current = await readRecord(pathname);
+    if (!current) return json({ error: 'Esta resposta já não existe.' }, 404);
+    const record = { ...current.record, name, attending, companions: attending ? companions : 0, updated_at: new Date().toISOString() };
+    await put(pathname, JSON.stringify(record), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, ifMatch: current.blob.etag });
+    return json({ ok: true, message: 'Resposta atualizada.' });
+  } catch (error) {
+    if (error?.name === 'BlobPreconditionFailedError') return json({ error: 'A resposta mudou entretanto. Atualiza a lista e tenta outra vez.' }, 409);
+    return json({ error: 'Não foi possível atualizar a resposta.' }, 502);
+  }
+}
+
+export async function DELETE(request) {
+  if (request.method !== 'DELETE') return json({ error: 'Método não permitido.' }, 405);
+  if (!serviceReady()) return json({ error: 'A área do anfitrião ainda não foi configurada.' }, 503);
+  if (!validAdminSession(request)) return json({ error: 'Sessão do anfitrião inválida ou expirada.' }, 401);
+  if (!sameOrigin(request)) return json({ error: 'Origem não autorizada.' }, 403);
+  const pathname = new URL(request.url).searchParams.get('id');
+  if (!validPathname(pathname)) return json({ error: 'Resposta inválida.' }, 400);
+  try {
+    const current = await readRecord(pathname);
+    if (!current) return json({ error: 'Esta resposta já não existe.' }, 404);
+    await del(pathname, { ifMatch: current.blob.etag });
+    return json({ ok: true, message: 'Resposta removida.' });
+  } catch (error) {
+    if (error?.name === 'BlobPreconditionFailedError') return json({ error: 'A resposta mudou entretanto. Atualiza a lista e tenta outra vez.' }, 409);
+    return json({ error: 'Não foi possível remover a resposta.' }, 502);
   }
 }
