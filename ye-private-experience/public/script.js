@@ -3,9 +3,9 @@
 
   const EVENT = {
     title: 'YE — Private Experience',
-    description: 'Festa privada organizada por YE.\nKilamba Bloco Q, Edifício 12, piso 12, apt 31, Kilamba, Luanda, Angola.',
+    description: 'Uma tarde e uma noite para lembrar.\nYE convida-te para uma experiência privada em Kilamba, Luanda.',
     start: new Date('2026-12-22T16:00:00+01:00'),
-    address: 'Kilamba Bloco Q Edifício 12, piso 12, apt 31, Kilamba, Luanda Province, Angola',
+    publicLocation: 'Kilamba, Luanda',
   };
   const RSVP_ENDPOINT = '/api/rsvp';
   const $ = (selector) => document.querySelector(selector);
@@ -15,6 +15,8 @@
   const statusBox = $('#rsvp-status');
   const statusText = $('#rsvp-status-text');
   const submitButton = $('#submit-rsvp');
+  const companionInput = $('#guest-companions');
+  const fallback = $('#rsvp-fallback');
   let toastTimer;
   let selectedAttendance = null;
   let serviceReady = false;
@@ -35,6 +37,22 @@
       intro.hidden = true;
       $('#hero-title').focus({ preventScroll: true });
     }, 900);
+  });
+
+  const themeToggle = $('#theme-toggle');
+  const savedTheme = localStorage.getItem('ye-theme');
+  if (savedTheme === 'light') document.documentElement.dataset.theme = 'light';
+  function updateThemeControl() {
+    const light = document.documentElement.dataset.theme === 'light';
+    themeToggle.textContent = light ? 'TEMA ESCURO' : 'TEMA CLARO';
+    themeToggle.setAttribute('aria-label', light ? 'Ativar tema escuro' : 'Ativar tema claro');
+  }
+  updateThemeControl();
+  themeToggle.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('ye-theme', next);
+    updateThemeControl();
   });
 
   const revealObserver = 'IntersectionObserver' in window
@@ -96,18 +114,14 @@
   $('#share-top').addEventListener('click', shareInvitation);
   $('#share-bottom').addEventListener('click', shareInvitation);
 
-  $('#copy-address').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(EVENT.address); announce('Morada copiada.'); }
-    catch { announce(EVENT.address); }
-  });
-
   function calendarDate(date) { return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
   $('#calendar-button').addEventListener('click', () => {
     const calendar = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//YE//Private Experience//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VTIMEZONE', 'TZID:Africa/Luanda', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0100', 'TZNAME:WAT', 'END:STANDARD', 'END:VTIMEZONE',
       'BEGIN:VEVENT', 'UID:ye-private-experience-20261222@invitation.local', `DTSTAMP:${calendarDate(new Date())}`,
-      `DTSTART:${calendarDate(EVENT.start)}`, `SUMMARY:${EVENT.title}`,
-      `DESCRIPTION:${EVENT.description.replace(/\n/g, '\\n')}`, `LOCATION:${EVENT.address.replace(/,/g, '\\,')}`,
+      'DTSTART;TZID=Africa/Luanda:20261222T160000', `SUMMARY:${EVENT.title}`,
+      `DESCRIPTION:${EVENT.description.replace(/\n/g, '\\n')}`, `LOCATION:${EVENT.publicLocation}`,
       'END:VEVENT', 'END:VCALENDAR',
     ].join('\r\n');
     const blob = new Blob([calendar], { type: 'text/calendar;charset=utf-8' });
@@ -126,11 +140,16 @@
     } catch { serviceReady = false; }
     statusBox.classList.toggle('ready', serviceReady);
     statusBox.classList.toggle('error', !serviceReady);
-    statusText.textContent = serviceReady
-      ? 'Confirmações ligadas. A tua resposta ficará visível para o anfitrião.'
-      : 'Lista ainda desligada. As respostas não serão registadas até o anfitrião ligar o serviço.';
+    statusText.textContent = serviceReady ? 'Confirmação disponível.' : 'Não conseguimos guardar a tua resposta';
+    fallback.hidden = true;
   }
   checkRsvpService();
+
+  function updateWhatsappFallback(name = nameInput.value.trim()) {
+    const responseText = selectedAttendance === 'no' ? 'não vou conseguir' : 'vou conseguir';
+    const message = `Olá YE, ${name || '[nome]'} — ${responseText}.`;
+    $('#rsvp-whatsapp').href = `https://wa.me/351936172047?text=${encodeURIComponent(message)}`;
+  }
 
   const rankNames = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'Valete', 'Dama', 'Rei', 'Ás'];
   const suits = [
@@ -176,6 +195,9 @@
     $('#card-result-copy').textContent = looks[prompt][1];
     $('#look-details').textContent = looks[prompt][2];
     cardPrompt.textContent = `Saiu ${cardName}. Uma sugestão, se te apetecer.`;
+    button.classList.add('is-revealing');
+    window.setTimeout(() => button.classList.remove('is-revealing'), 480);
+    if (navigator.vibrate) navigator.vibrate(14);
     cardResult.hidden = false;
   }
   cardStack.querySelectorAll('.playing-card').forEach((button) => {
@@ -191,6 +213,19 @@
     cardStack.classList.remove('has-selection');
     cardStack.querySelector('.playing-card').focus();
   });
+  $('#card-save').addEventListener('click', () => {
+    const rank = drawnCard.querySelector('.drawn-corner')?.textContent?.trim() || 'YE';
+    const suit = drawnCard.classList.contains('red') ? '#a26553' : '#171714';
+    const suggestion = $('#card-result-title').textContent;
+    const copy = $('#card-result-copy').textContent;
+    const safe = (value) => value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[character]);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#171715"/><rect x="38" y="38" width="1004" height="1274" rx="34" fill="none" stroke="#d2b579" stroke-width="3"/><rect x="62" y="62" width="956" height="1226" rx="24" fill="none" stroke="#d2b579" stroke-opacity=".35"/><text x="540" y="155" text-anchor="middle" fill="#f2eee4" font-family="Georgia,serif" font-size="52" letter-spacing="-5">YE</text><text x="540" y="220" text-anchor="middle" fill="#cfc5ae" font-family="Arial,sans-serif" font-size="17" letter-spacing="5">PRIVATE EXPERIENCE · LUANDA</text><rect x="336" y="300" width="408" height="570" rx="26" fill="#f5f1e7"/><text x="385" y="370" fill="${suit}" font-family="Georgia,serif" font-size="30">${safe(rank)}</text><text x="540" y="640" text-anchor="middle" fill="${suit}" font-family="Georgia,serif" font-size="176">${safe(drawnCard.querySelector('.drawn-center')?.textContent || '✦')}</text><text x="540" y="980" text-anchor="middle" fill="#d2b579" font-family="Arial,sans-serif" font-size="20" letter-spacing="4">A TUA CARTA DE LOOK</text><text x="540" y="1050" text-anchor="middle" fill="#f2eee4" font-family="Georgia,serif" font-size="45">${safe(suggestion)}</text><foreignObject x="140" y="1090" width="800" height="150"><div xmlns="http://www.w3.org/1999/xhtml" style="font:22px/1.5 Arial,sans-serif;color:#cfc5ae;text-align:center">${safe(copy)}</div></foreignObject></svg>`;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+    link.download = 'carta-look-ye.svg'; document.body.append(link); link.click(); link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    announce('Carta guardada como imagem.');
+  });
 
   const form = $('#rsvp-form');
   const nameInput = $('#guest-name');
@@ -199,6 +234,8 @@
   const answerLabel = $('#selected-label');
   function chooseAttendance(value) {
     selectedAttendance = value;
+    companionInput.disabled = value !== 'yes';
+    if (value !== 'yes') companionInput.value = '0';
     answerLabel.textContent = value === 'yes' ? 'A tua resposta: Vou conseguir' : 'A tua resposta: Não vou conseguir';
     choice.hidden = true;
     form.hidden = false;
@@ -211,6 +248,7 @@
   $('#change-answer').addEventListener('click', () => {
     form.hidden = true;
     choice.hidden = false;
+    companionInput.disabled = false;
     choice.querySelector(`[data-attendance="${selectedAttendance}"]`).focus();
   });
 
@@ -219,10 +257,14 @@
     input.setAttribute('aria-invalid', message ? 'true' : 'false');
   }
 
-  function inviteSvg(name) {
+  function inviteSvg(name, fullAddress) {
     const safeName = name.replace(/[&<>"']/g, (character) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
     })[character]);
+    const safeAddress = fullAddress.replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
+    })[character]);
+    const guestNameSize = Math.max(22, Math.min(72, Math.floor(920 / (name.length * 0.58))));
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
       <defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f3f2ef"/></linearGradient><radialGradient id="glow"><stop stop-color="#d8c6a2" stop-opacity=".32"/><stop offset="1" stop-color="#d8c6a2" stop-opacity="0"/></radialGradient></defs>
       <rect width="1080" height="1350" fill="url(#paper)"/><circle cx="820" cy="360" r="410" fill="url(#glow)"/>
@@ -232,12 +274,10 @@
       <line x1="420" y1="265" x2="660" y2="265" stroke="#c2a878" stroke-width="2"/>
       <text x="540" y="385" text-anchor="middle" fill="#8b7044" font-family="Arial,sans-serif" font-size="18" letter-spacing="5">CONVITE PESSOAL</text>
       <text x="540" y="475" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="40">YE convida</text>
-      <text x="540" y="595" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="72" font-weight="600" textLength="900" lengthAdjust="spacingAndGlyphs">${safeName}</text>
+      <text x="540" y="595" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="${guestNameSize}" font-weight="600">${safeName}</text>
       <text x="540" y="670" text-anchor="middle" fill="#6e6e73" font-family="Arial,sans-serif" font-size="25">para uma experiência privada.</text>
       <text x="540" y="812" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="24" font-weight="600" letter-spacing="2">22 DE DEZEMBRO, 2026 · 16:00</text>
-      <text x="540" y="895" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="24" font-weight="600">KILAMBA, BLOCO Q</text>
-      <text x="540" y="940" text-anchor="middle" fill="#6e6e73" font-family="Arial,sans-serif" font-size="20">Edifício 12 · piso 12 · apt 31</text>
-      <text x="540" y="978" text-anchor="middle" fill="#6e6e73" font-family="Arial,sans-serif" font-size="20">Kilamba · Luanda · Angola</text>
+      <text x="540" y="895" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="17" font-weight="600">${safeAddress}</text>
       <rect x="125" y="1080" width="830" height="1" fill="#d5d0c6"/>
       <text x="540" y="1144" text-anchor="middle" fill="#8b7044" font-family="Arial,sans-serif" font-size="17" letter-spacing="3">PRESENÇA CONFIRMADA</text>
       <text x="540" y="1190" text-anchor="middle" fill="#85858b" font-family="Arial,sans-serif" font-size="16">Podes partilhar este convite com a tua família.</text>
@@ -245,8 +285,8 @@
     </svg>`;
   }
 
-  async function personalInvitePng(name) {
-    const svgBlob = new Blob([inviteSvg(name)], { type: 'image/svg+xml;charset=utf-8' });
+  async function personalInvitePng(name, fullAddress) {
+    const svgBlob = new Blob([inviteSvg(name, fullAddress)], { type: 'image/svg+xml;charset=utf-8' });
     const svgUrl = URL.createObjectURL(svgBlob);
     try {
       const image = new Image();
@@ -267,9 +307,9 @@
     return name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 40) || 'convidado';
   }
 
-  async function downloadPersonalInvite(name) {
+  async function downloadPersonalInvite(name, fullAddress) {
     try {
-      const png = await personalInvitePng(name);
+      const png = await personalInvitePng(name, fullAddress);
       if (!png) throw new Error('Não foi possível preparar a imagem.');
       const url = URL.createObjectURL(png);
       const link = document.createElement('a');
@@ -281,14 +321,14 @@
     } catch { announce('Não foi possível preparar a imagem neste dispositivo.'); }
   }
 
-  async function sharePersonalInvite(name) {
+  async function sharePersonalInvite(name, fullAddress) {
     const shareData = {
       title: `Convite pessoal de ${name} · YE`,
       text: `A presença de ${name} está confirmada para YE — Private Experience. 22 de dezembro de 2026, às 16:00, em Kilamba, Luanda.`,
       url: invitationUrl(),
     };
     try {
-      const png = await personalInvitePng(name);
+      const png = await personalInvitePng(name, fullAddress);
       const file = png && new File([png], `convite-ye-${nameFilePart(name)}.png`, { type: 'image/png' });
       if (navigator.share && file && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ title: shareData.title, text: shareData.text, files: [file] });
@@ -302,32 +342,82 @@
     }
   }
 
-  function showPersonalInvite(name) {
+  function showPersonalInvite(name, fullAddress) {
     const card = document.createElement('article');
     card.className = 'personal-invite';
+    const paper = document.createElement('div');
+    paper.className = 'personal-invite-paper';
+    const masthead = document.createElement('header');
+    masthead.className = 'personal-invite-masthead';
+    const brand = document.createElement('strong');
+    brand.className = 'personal-invite-brand';
+    brand.innerHTML = 'YE<sup>®</sup>';
+    const edition = document.createElement('span');
+    edition.textContent = 'PRIVATE EXPERIENCE · LUANDA';
+    masthead.append(brand, edition);
+    const divider = document.createElement('div');
+    divider.className = 'personal-invite-divider';
+    const body = document.createElement('div');
+    body.className = 'personal-invite-body';
     const overline = document.createElement('p');
     overline.className = 'eyebrow personal-invite-kicker';
-    overline.textContent = 'YE · CONVITE PESSOAL';
+    overline.textContent = 'CONVITE PESSOAL';
     const title = document.createElement('h3');
-    title.textContent = `A tua presença está confirmada, ${name}.`;
+    title.textContent = 'YE convida';
+    const guest = document.createElement('p');
+    guest.className = 'personal-invite-guest';
+    guest.textContent = name;
     const copy = document.createElement('p');
     copy.className = 'personal-invite-copy';
-    copy.textContent = 'Guarda este convite com o teu nome ou partilha-o com a tua família.';
-    const details = document.createElement('p');
-    details.className = 'personal-invite-details';
-    details.textContent = '22 de dezembro de 2026 · 16:00 · Kilamba, Bloco Q · Edifício 12, piso 12, apt 31';
+    copy.textContent = 'para uma experiência privada.';
+    const date = document.createElement('p');
+    date.className = 'personal-invite-date';
+    date.textContent = '22 DE DEZEMBRO, 2026 · 16:00';
+    const location = document.createElement('div');
+    location.className = 'personal-invite-location';
+    const place = document.createElement('strong');
+    place.textContent = 'KILAMBA, BLOCO Q';
+    const address = document.createElement('span');
+    address.textContent = fullAddress;
+    const city = document.createElement('span');
+    city.textContent = 'Kilamba · Luanda · Angola';
+    location.append(place, address, city);
+    body.append(overline, title, guest, copy, date, location);
+    const footer = document.createElement('footer');
+    footer.className = 'personal-invite-footer';
+    const attendance = document.createElement('strong');
+    attendance.textContent = 'PRESENÇA CONFIRMADA';
+    const familyCopy = document.createElement('span');
+    familyCopy.textContent = 'Podes partilhar este convite com a tua família.';
+    const signature = document.createElement('small');
+    signature.textContent = 'YE · 22.12.2026';
+    footer.append(attendance, familyCopy, signature);
+    paper.append(masthead, divider, body, footer);
     const actions = document.createElement('div');
     actions.className = 'personal-invite-actions';
     const shareButton = document.createElement('button');
     shareButton.type = 'button'; shareButton.className = 'personal-invite-share';
     shareButton.textContent = 'PARTILHAR CONVITE';
-    shareButton.addEventListener('click', () => sharePersonalInvite(name));
+    shareButton.addEventListener('click', () => sharePersonalInvite(name, fullAddress));
     const saveButton = document.createElement('button');
     saveButton.type = 'button'; saveButton.className = 'personal-invite-save';
-    saveButton.textContent = 'GUARDAR COMO IMAGEM';
-    saveButton.addEventListener('click', () => downloadPersonalInvite(name));
-    actions.append(shareButton, saveButton);
-    card.append(overline, title, copy, details, actions);
+    saveButton.textContent = 'GUARDAR';
+    saveButton.addEventListener('click', () => downloadPersonalInvite(name, fullAddress));
+    const maps = document.createElement('a');
+    maps.className = 'personal-invite-save personal-invite-directions';
+    maps.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
+    maps.target = '_blank'; maps.rel = 'noreferrer';
+    maps.textContent = 'ABRIR DIREÇÕES';
+    const copyAddress = document.createElement('button');
+    copyAddress.type = 'button'; copyAddress.className = 'personal-invite-save';
+    copyAddress.textContent = 'COPIAR MORADA';
+    copyAddress.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(fullAddress); announce('Morada copiada.'); }
+      catch { announce(fullAddress); }
+    });
+    shareButton.textContent = 'PARTILHAR';
+    actions.append(maps, copyAddress, shareButton, saveButton);
+    card.append(paper, actions);
     result.replaceChildren(card);
     result.tabIndex = -1;
     result.hidden = false;
@@ -337,12 +427,14 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const name = nameInput.value.trim();
+    const companions = Number(companionInput.value);
     const validName = name.length >= 2;
     setError(nameInput, validName ? '' : 'Indica o teu nome (pelo menos 2 caracteres).', $('#name-error'));
     if (!validName) { nameInput.focus(); return; }
+    updateWhatsappFallback(name);
     if (!serviceReady) {
-      result.textContent = 'Ainda não conseguimos registar a tua resposta. O anfitrião precisa de ligar o serviço de confirmações.';
-      result.hidden = false;
+      statusText.textContent = 'Não conseguimos guardar a tua resposta';
+      fallback.hidden = false;
       return;
     }
     submitButton.disabled = true;
@@ -351,28 +443,29 @@
       const response = await fetch(RSVP_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name, attending: selectedAttendance === 'yes', website: form.elements.website.value }),
+        body: JSON.stringify({ name, attending: selectedAttendance === 'yes', companions, website: form.elements.website.value }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Não foi possível registar a resposta.');
       form.hidden = true;
-      if (selectedAttendance === 'yes') showPersonalInvite(name);
+      if (selectedAttendance === 'yes') showPersonalInvite(name, data.invite.address);
       else {
         result.replaceChildren();
         result.textContent = data.message || 'Resposta registada. Obrigado por responderes.';
         result.hidden = false;
       }
       statusText.textContent = 'Resposta registada e disponível para o anfitrião.';
+      fallback.hidden = true;
     } catch (error) {
       result.textContent = `${error.message} A tua resposta não foi confirmada.`;
       result.hidden = false;
       statusBox.classList.remove('ready');
       statusBox.classList.add('error');
-      statusText.textContent = 'A resposta não foi registada. Tenta novamente.';
+      statusText.textContent = 'Não conseguimos guardar a tua resposta';
+      fallback.hidden = false;
+      updateWhatsappFallback(name);
       submitButton.disabled = false;
       submitButton.querySelector('span:first-child').textContent = 'TENTAR NOVAMENTE';
     }
   });
-}
-
-  )();
+})();
