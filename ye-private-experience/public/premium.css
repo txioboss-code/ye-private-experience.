@@ -539,6 +539,15 @@ html[data-theme="light"] .intro h1 em, html[data-theme="light"] .hero h1 em,
 html[data-theme="light"] .experience h2 em, html[data-theme="light"] .countdown-heading h2 em,
 html[data-theme="light"] .section-heading h2 em, html[data-theme="light"] .rules-head h2 em,
 html[data-theme="light"] .rsvp-wrap h2 em, html[data-theme="light"] .closing h2 em { color: var(--accent); }
+html[data-theme="light"] .hero h1, html[data-theme="light"] .time-unit > span { color: var(--ink) !important; }
+html[data-theme="light"] .hero-sub, html[data-theme="light"] .hero .eyebrow,
+html[data-theme="light"] .hero-edition, html[data-theme="light"] .hero-side-note,
+html[data-theme="light"] .time-unit small, html[data-theme="light"] .countdown-foot,
+html[data-theme="light"] .section-kicker, html[data-theme="light"] .rsvp-intro,
+html[data-theme="light"] .closing-date, html[data-theme="light"] .footer > span,
+html[data-theme="light"] .footer small, html[data-theme="light"] .deck-disclaimer,
+html[data-theme="light"] .card-message .eyebrow { color: var(--muted) !important; }
+html[data-theme="light"] .hero .live-dot { background: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   html, body, .intro, .site, .hero, .experience, .countdown-section, .details-section, .rules-section,
   .deck-section, .rsvp-section, .closing, .footer, .detail-card, .rule, .card-result, .rsvp-form,
