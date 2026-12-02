@@ -103,3 +103,12 @@ td { border-color: #eee9df; }
 .attendance i { background: #8b9b75; }
 footer { background: #171714; color: #c3beb2; border-color: #ffffff1c; }
 @media (max-width: 600px) { .admin-main { padding-top: 70px; } .admin-main h1 { font-size: clamp(47px, 12vw, 64px); } .access-row button { border-radius: 999px; } .guest-panel { border-radius: 19px; } }
+
+
+/* Keep typography and focus states consistent with the guest invitation. */
+:root { --blue: #171714; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; --display: var(--sans); }
+.back-link { color: #806338; }
+.access-row input:focus { border-color: #a9874f; box-shadow: 0 0 0 4px #a9874f1f; }
+.access-row button, .list-actions button { background: #171714; }
+.access-row button:hover, .list-actions button:hover { background: #39362f; }
+.access-row button:focus-visible, .list-actions button:focus-visible { outline: 3px solid #c5a96f; outline-offset: 3px; }
