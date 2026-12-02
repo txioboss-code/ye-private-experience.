@@ -179,3 +179,58 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px #a9874f1f; }
 .text-link, .card-redraw { color: #806338; }
 .personal-invite-save:hover { border-color: #b89a64; background: #f7f3e9; }
+
+
+/* A more unmistakable, cinematic black-and-gold opening for the invitation. */
+:root { --gold: #c9aa70; --ink: #171714; --bg: #f5f3ed; }
+.intro { color: #f6f2e9; background: radial-gradient(ellipse at 50% 34%, #30291d 0%, #171714 45%, #10100f 100%); }
+.intro::before { content: ""; position: absolute; width: min(76vw, 760px); aspect-ratio: 1; left: 50%; top: 44%; border: 1px solid #c9aa7028; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 34px #c9aa7008, 0 0 0 88px #c9aa7005; pointer-events: none; }
+.intro-wordmark { color: #f6f2e9; }
+.intro-wordmark span { color: #c9aa70; }
+.intro-orbit i { border-color: #c9aa7044; }
+.intro-overline, .intro-foot { color: #c7bda9; }
+.intro h1 em { color: #d3b77f; }
+.intro-copy { color: #c4c0b7; }
+.open-invite { color: #171714; background: #d5bd8e; }
+.open-invite:hover { color: #171714; background: #e2d0aa; }
+.open-invite .button-arrow { color: #171714; }
+.hero { color: #f5f1e7; background: radial-gradient(ellipse at 77% 49%, #403827 0%, #25231e 27%, #181816 65%, #141413 100%); }
+.hero::before { content: "YE"; position: absolute; right: 3%; bottom: -19%; z-index: 0; color: #ffffff06; font-size: clamp(280px, 49vw, 690px); font-weight: 600; letter-spacing: -.13em; line-height: .8; pointer-events: none; }
+.hero-copy { position: relative; z-index: 2; }
+.hero h1 { color: #f7f3ea; }
+.hero h1 em { color: #d2b579; }
+.hero-sub { color: #cbc6ba; }
+.hero .eyebrow, .hero-edition { color: #c8b994; }
+.hero .live-dot { box-shadow: 0 0 16px #d2b579b0; }
+.hero-art { z-index: 1; }
+.hero-art img { filter: saturate(.72) drop-shadow(0 38px 55px #00000066); }
+.hero-side-note { color: #c5b990; }
+.hero .text-link { color: #d2b579; }
+.hero .scroll-cue { border-color: #c9aa7066; }
+.hero .scroll-cue span { background: #d2b579; }
+.topbar { background: #171714ce; border-color: #ffffff16; }
+.topbar .wordmark, .topnav a, .share-top { color: #f4f0e7; }
+.topnav a:hover { color: #d2b579; }
+.share-top { border-color: #ffffff35; }
+.share-top:hover { background: #d2b579; border-color: #d2b579; color: #171714; }
+.experience { background: #f5f3ed; }
+.detail-card, .access-form, .guest-panel { border-color: #d8c8a8; }
+.detail-card { box-shadow: 0 16px 42px #211b0d0b; }
+.detail-card:hover { box-shadow: 0 24px 56px #211b0d16; }
+.deck-section { background: radial-gradient(ellipse at 80% 47%, #e6dcc8 0, transparent 39%), #f5f3ed; }
+.playing-card { border-color: #d4bd8c; box-shadow: 0 22px 40px #00000038; }
+.playing-card:hover:not(:disabled) { box-shadow: 0 30px 54px #00000050; }
+.rsvp-section { background: radial-gradient(ellipse at 50% 0, #3a3224 0, #1a1916 56%, #141413 100%); }
+.rsvp-section .choice-button { background: #f7f4ec; border-color: #d4bd8c; }
+.rsvp-section .choice-button:hover { background: #fffdf7; border-color: #e5c985; }
+.rsvp-section .rsvp-status { color: #c8c0af; }
+.rsvp-section .rsvp-status.ready .status-dot { background: #d2b579; }
+.closing { background: radial-gradient(ellipse at 50% 0, #383126 0, #201e19 50%, #151514 100%); }
+.footer { background: #111110; }
+@media (max-width: 620px) {
+  .intro::before { width: 100vw; top: 38%; }
+  .hero { background: radial-gradient(ellipse at 76% 57%, #423a2b 0, #28251f 34%, #171715 74%); }
+  .hero::before { right: -7%; bottom: -4%; font-size: 74vw; }
+  .hero-art { opacity: .46; filter: drop-shadow(0 30px 45px #00000075); }
+  .topbar { background: #171714e8; }
+}
