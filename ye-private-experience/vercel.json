@@ -2,5 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "cleanUrls": true,
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/admin.html", "destination": "/api/admin-page" },
+    { "source": "/admin", "destination": "/api/admin-page" }
+  ]
 }
