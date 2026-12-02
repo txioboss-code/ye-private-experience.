@@ -431,3 +431,110 @@ html[data-theme="light"] .topbar .wordmark, html[data-theme="light"] .topnav a, 
 html[data-theme="light"] .share-top, html[data-theme="light"] .theme-toggle { border-color: #8d877b; }
 html[data-theme="light"] .footer { background: #171715; }
 @media (prefers-reduced-motion: reduce) { .playing-card.is-revealing { transform: none; } }
+
+/* A single accent hue per theme; all page sections follow the same palette. */
+:root {
+  --accent: #d2b579;
+  --gold: var(--accent);
+  --blue: var(--accent);
+  --blue-hover: var(--accent);
+  --bg: #171715;
+  --surface: #201f1b;
+  --ink: #f2eee4;
+  --muted: #c9c3b6;
+  --line: #ffffff2b;
+  color-scheme: dark;
+}
+html, body, .intro, .site, .hero, .experience, .countdown-section, .details-section,
+.rules-section, .deck-section, .rsvp-section, .closing, .footer, .detail-card,
+.rule, .card-result, .rsvp-form, .rsvp-result, .choice-button, .topbar {
+  transition: background-color 380ms ease, color 380ms ease, border-color 380ms ease;
+}
+.scroll-progress, .live-dot, .intro-orbit i, .intro-orbit i:nth-child(2), .intro-orbit i:nth-child(3),
+.intro h1 em, .hero h1 em, .experience h2 em, .countdown-heading h2 em, .section-heading h2 em,
+.rules-head h2 em, .rsvp-wrap h2 em, .closing h2 em, .host-line strong, .detail-icon, .extra-detail .eyebrow,
+.card-redraw, .selected-answer button, .text-link, .map-link, .map-link:hover, .outline-button span,
+.choice-arrow, .choice-button:hover .choice-arrow, .status-dot, .rsvp-status.ready .status-dot,
+.rsvp-status.error .status-dot, .playing-card:focus-visible { color: var(--accent); }
+.scroll-progress { background: var(--accent); }
+.open-invite, .submit-rsvp, .personal-invite-share, .card-save { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.open-invite:hover, .submit-rsvp:hover, .personal-invite-share:hover { background: var(--accent); filter: brightness(.94); }
+.choice-icon, .choice-no { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+.choice-button:hover, .choice-button:hover .choice-arrow { border-color: var(--accent); }
+.playing-card { border-color: var(--accent); }
+.drawn-card.red { color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline-color: var(--accent); }
+.intro { background: radial-gradient(ellipse at 50% 40%, #24221d 0%, #1b1a17 54%, #171715 100%); color: var(--ink); }
+.intro-copy, .intro-foot { color: var(--muted); }
+.hero { background: radial-gradient(ellipse at 78% 57%, #29261f 0, #1d1c18 32%, #171715 72%); color: var(--ink); }
+.art-halo { background: radial-gradient(circle, #2d2a22 0%, #24221d 42%, transparent 72%); }
+.countdown-section, .rules-section, .rsvp-section { background: #1c1b18; color: var(--ink); }
+.countdown-section, .rules-section { border-color: var(--line); }
+.details-section, .experience, .deck-section { background: var(--bg); color: var(--ink); }
+.detail-card, .rule, .card-result, .rsvp-form, .rsvp-result:not(:has(.personal-invite)), .choice-button { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.detail-card h3, .rule h3, .card-message h3, .choice-button strong, .choice-button small { color: var(--ink); }
+.detail-card .detail-note, .rule p, .card-message > p:not(.eyebrow), .experience-copy, .deck-intro > p:not(.eyebrow), .deck-intro .deck-note, .deck-disclaimer { color: var(--muted) !important; }
+.field input, .field select { background: var(--bg); color: var(--ink); border-color: var(--line); }
+.topbar { background: #171715ed; border-color: var(--line); }
+.topbar .wordmark, .topnav a, .share-top, .theme-toggle { color: var(--ink); }
+.share-top, .theme-toggle, .outline-button { border-color: var(--line); }
+.closing { background: radial-gradient(ellipse at 50% 0, #29261f 0, #201f1b 50%, #171715 100%); color: var(--ink); }
+.footer { background: #111110; color: var(--ink); border-color: var(--line); }
+.personal-invite { background: var(--surface); color: var(--ink); border-color: var(--accent); }
+.personal-invite h3, .personal-invite-details { color: var(--ink); }
+.personal-invite-copy, .personal-invite-save { color: var(--muted); }
+.personal-invite-save { border-color: var(--line); }
+
+html[data-theme="light"] {
+  --accent: #806338;
+  --gold: var(--accent);
+  --blue: var(--accent);
+  --blue-hover: var(--accent);
+  --bg: #f3efe5;
+  --surface: #fffdf7;
+  --ink: #171715;
+  --muted: #57544d;
+  --line: #cfc5b2;
+  color-scheme: light;
+}
+html[data-theme="light"], html[data-theme="light"] body,
+html[data-theme="light"] .intro, html[data-theme="light"] .site, html[data-theme="light"] .hero,
+html[data-theme="light"] .experience, html[data-theme="light"] .details-section,
+html[data-theme="light"] .deck-section { background: var(--bg); color: var(--ink); }
+html[data-theme="light"] .intro { background: radial-gradient(ellipse at 50% 40%, #fffdf7 0%, #f7f4ec 54%, #f3efe5 100%); }
+html[data-theme="light"] .intro-copy, html[data-theme="light"] .intro-foot { color: var(--muted); }
+html[data-theme="light"] .hero { background: radial-gradient(ellipse at 78% 57%, #e8dfcd 0, #f1ede4 32%, #f3efe5 72%); }
+html[data-theme="light"] .art-halo { background: radial-gradient(circle, #fffdf7 0%, #f3efe5 42%, transparent 72%); }
+html[data-theme="light"] .countdown-section, html[data-theme="light"] .rules-section,
+html[data-theme="light"] .rsvp-section { background: #ece8de; color: var(--ink); border-color: var(--line); }
+html[data-theme="light"] .detail-card, html[data-theme="light"] .rule, html[data-theme="light"] .card-result,
+html[data-theme="light"] .rsvp-form, html[data-theme="light"] .rsvp-result:not(:has(.personal-invite)),
+html[data-theme="light"] .choice-button { background: var(--surface); color: var(--ink); border-color: var(--line); }
+html[data-theme="light"] .detail-card h3, html[data-theme="light"] .rule h3,
+html[data-theme="light"] .card-message h3, html[data-theme="light"] .choice-button strong,
+html[data-theme="light"] .choice-button small { color: var(--ink); }
+html[data-theme="light"] .detail-card .detail-note, html[data-theme="light"] .rule p,
+html[data-theme="light"] .card-message > p:not(.eyebrow), html[data-theme="light"] .experience-copy,
+html[data-theme="light"] .deck-intro > p:not(.eyebrow), html[data-theme="light"] .deck-intro .deck-note,
+html[data-theme="light"] .deck-disclaimer { color: var(--muted) !important; }
+html[data-theme="light"] .field input, html[data-theme="light"] .field select { background: var(--surface); color: var(--ink); border-color: #8d877b; }
+html[data-theme="light"] .topbar { background: #f3efe5ed; border-color: var(--line); }
+html[data-theme="light"] .topbar .wordmark, html[data-theme="light"] .topnav a,
+html[data-theme="light"] .share-top, html[data-theme="light"] .theme-toggle,
+html[data-theme="light"] .outline-button { color: var(--ink); }
+html[data-theme="light"] .share-top, html[data-theme="light"] .theme-toggle,
+html[data-theme="light"] .outline-button { border-color: var(--line); }
+html[data-theme="light"] .closing, html[data-theme="light"] .footer { background: #ece8de; color: var(--ink); border-color: var(--line); }
+html[data-theme="light"] .personal-invite { background: var(--surface); color: var(--ink); border-color: var(--accent); }
+html[data-theme="light"] .personal-invite h3, html[data-theme="light"] .personal-invite-details { color: var(--ink); }
+html[data-theme="light"] .personal-invite-copy, html[data-theme="light"] .personal-invite-save { color: var(--muted); }
+html[data-theme="light"] .personal-invite-save { border-color: var(--line); }
+html[data-theme="light"] .intro h1 em, html[data-theme="light"] .hero h1 em,
+html[data-theme="light"] .experience h2 em, html[data-theme="light"] .countdown-heading h2 em,
+html[data-theme="light"] .section-heading h2 em, html[data-theme="light"] .rules-head h2 em,
+html[data-theme="light"] .rsvp-wrap h2 em, html[data-theme="light"] .closing h2 em { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  html, body, .intro, .site, .hero, .experience, .countdown-section, .details-section, .rules-section,
+  .deck-section, .rsvp-section, .closing, .footer, .detail-card, .rule, .card-result, .rsvp-form,
+  .rsvp-result, .choice-button, .topbar { transition-duration: 0.01ms; }
+}

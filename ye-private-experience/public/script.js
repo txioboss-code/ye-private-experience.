@@ -40,18 +40,23 @@
   });
 
   const themeToggle = $('#theme-toggle');
-  const savedTheme = localStorage.getItem('ye-theme');
+  let savedTheme = null;
+  try { savedTheme = window.localStorage.getItem('ye-theme'); } catch { /* Storage can be blocked; theme switching still works for this visit. */ }
   if (savedTheme === 'light') document.documentElement.dataset.theme = 'light';
   function updateThemeControl() {
     const light = document.documentElement.dataset.theme === 'light';
     themeToggle.textContent = light ? 'TEMA ESCURO' : 'TEMA CLARO';
     themeToggle.setAttribute('aria-label', light ? 'Ativar tema escuro' : 'Ativar tema claro');
+    themeToggle.setAttribute('aria-pressed', String(light));
+    document.documentElement.style.colorScheme = light ? 'light' : 'dark';
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = light ? '#f3efe5' : '#171715';
   }
   updateThemeControl();
   themeToggle.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
-    localStorage.setItem('ye-theme', next);
+    try { window.localStorage.setItem('ye-theme', next); } catch { /* The selected theme remains applied until navigation. */ }
     updateThemeControl();
   });
 
