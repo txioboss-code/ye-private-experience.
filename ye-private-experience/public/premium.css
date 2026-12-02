@@ -457,6 +457,12 @@ html, body, .intro, .site, .hero, .experience, .countdown-section, .details-sect
 .choice-arrow, .choice-button:hover .choice-arrow, .status-dot, .rsvp-status.ready .status-dot,
 .rsvp-status.error .status-dot, .playing-card:focus-visible { color: var(--accent); }
 .scroll-progress { background: var(--accent); }
+.hero .text-link, .map-link, .detail-icon, .extra-detail .eyebrow, .host-line strong,
+.selected-answer button, .card-redraw, .outline-button span, .intro h1 em, .hero h1 em,
+.experience h2 em, .countdown-heading h2 em, .section-heading h2 em, .rules-head h2 em,
+.rsvp-wrap h2 em, .closing h2 em { color: var(--accent) !important; }
+.intro-orbit i, .intro-orbit i:nth-child(2), .intro-orbit i:nth-child(3), .live-dot { background: var(--accent); }
+.rsvp-status.ready .status-dot, .rsvp-status.error .status-dot { background: var(--accent); }
 .open-invite, .submit-rsvp, .personal-invite-share, .card-save { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .open-invite:hover, .submit-rsvp:hover, .personal-invite-share:hover { background: var(--accent); filter: brightness(.94); }
 .choice-icon, .choice-no { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
