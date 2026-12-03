@@ -62,7 +62,7 @@ export async function GET(request) {
           if (!result?.stream) return null;
           const record = JSON.parse(await new Response(result.stream).text());
           if (typeof record.name !== 'string' || typeof record.attending !== 'boolean') return null;
-          return { id: blob.pathname, name: record.name, attending: record.attending, companions: Number.isInteger(record.companions) ? record.companions : 0, created_at: record.created_at || blob.uploadedAt, updated_at: record.updated_at || null };
+          return { id: blob.pathname, name: record.name, attending: record.attending, companions: Number.isInteger(record.companions) ? record.companions : 0, created_at: record.created_at || blob.uploadedAt, updated_at: record.updated_at || null, history: Array.isArray(record.history) ? record.history.slice(-20) : [] };
         } catch { return null; }
       }));
       guests.push(...batch.filter(Boolean));
@@ -93,7 +93,14 @@ export async function PATCH(request) {
   try {
     const current = await readRecord(pathname);
     if (!current) return json({ error: 'Esta resposta já não existe.' }, 404);
-    const record = { ...current.record, name, attending, companions: attending ? companions : 0, updated_at: new Date().toISOString() };
+    const updatedAt = new Date().toISOString();
+    const previous = current.record;
+    const history = Array.isArray(previous.history) ? previous.history : [];
+    const changes = [];
+    if (previous.name !== name) changes.push('nome');
+    if (previous.attending !== attending) changes.push('presença');
+    if ((Number(previous.companions) || 0) !== (attending ? companions : 0)) changes.push('acompanhantes');
+    const record = { ...previous, name, attending, companions: attending ? companions : 0, updated_at: updatedAt, history: [...history, { at: updatedAt, changes }].slice(-20) };
     await put(pathname, JSON.stringify(record), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, ifMatch: current.blob.etag });
     return json({ ok: true, message: 'Resposta atualizada.' });
   } catch (error) {
