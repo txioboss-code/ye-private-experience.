@@ -164,3 +164,34 @@ td input, td select { min-height: 44px; max-width: 160px; padding: 0 8px; border
 .history-detail p { margin: 4px 0; }
 .guest-actions { flex-wrap: wrap; }
 @media(max-width:700px) { .filter-bar { grid-template-columns: 1fr 1fr; } .filter-bar label { grid-row: 1; } .filter-bar input, .filter-bar select { grid-row: 2; width: 100%; } #result-count { grid-column: 1 / -1; } .list-actions { align-items: flex-start; gap: 12px; flex-direction: column; } .list-actions > div { display: flex; flex-wrap: wrap; gap: 8px; } }
+
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.section-heading h2 { margin: 6px 0 0; font: 500 25px var(--display); color: var(--ink); letter-spacing: -.03em; }
+.section-heading .eyebrow { margin: 0; }
+.section-copy { color: var(--muted); font-size: 12px; line-height: 1.65; }
+.private-badge { border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; color: var(--gold); font-size: 8px; letter-spacing: .12em; }
+.checkin-controls, .toolbar, .export-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 13px; }
+.checkin-controls input, #invite-roster { min-height: 48px; border: 1px solid var(--line); border-radius: 13px; background: var(--bg); color: var(--ink); font: inherit; padding: 12px 14px; }
+.checkin-controls input { flex: 1 1 230px; }
+#checked-in-summary { margin-left: auto; color: var(--muted); font-size: 12px; }
+#checked-in-count { color: var(--ink); font-size: 18px; }
+.checkin-result { min-height: 24px; color: var(--muted); font-size: 13px; }
+.checkin-result p { color: var(--ink); font-size: 15px; }
+.qr-video { width: min(100%, 360px); max-height: 300px; margin-top: 14px; object-fit: cover; border-radius: 16px; background: #080808; }
+#invite-roster { display: block; width: 100%; resize: vertical; margin: 10px 0 12px; line-height: 1.8; }
+.export-actions { padding: 14px 0; border-top: 1px solid var(--line); }
+.export-actions .admin-action { min-height: 48px; }
+.checked-in { color: #b7c98f; font-weight: 700; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.personal-invite-qr { display: grid; justify-items: center; gap: 7px; margin-top: 24px; }
+.personal-invite-qr img { display: block; width: 116px; height: 116px; padding: 7px; border-radius: 8px; background: #fffefa; }
+.personal-invite-qr span { color: #8b7044; font-size: 9px; letter-spacing: .15em; }
+@media(max-width:700px) {
+  .section-heading { align-items: flex-start; flex-direction: column; }
+  .private-badge { align-self: flex-start; }
+  .checkin-controls .admin-action { flex: 1 1 100%; }
+  #checked-in-summary { margin: 5px 0; }
+  .export-actions .admin-action { width: 100%; }
+  .guest-actions { min-width: 150px; }
+  table { min-width: 900px; }
+}

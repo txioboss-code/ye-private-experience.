@@ -108,6 +108,7 @@
       text: 'Tens um convite para YE — Private Experience. 22 de dezembro de 2026, às 16:00, em Kilamba, Luanda.',
       url: invitationUrl(),
     };
+    shareData.text += ` · ${companions} acompanhante(s)`;
     if (navigator.share) {
       try { await navigator.share(shareData); }
       catch (error) { if (error.name !== 'AbortError') announce('Não foi possível abrir a partilha neste dispositivo.'); }
@@ -262,7 +263,7 @@
     input.setAttribute('aria-invalid', message ? 'true' : 'false');
   }
 
-  function inviteSvg(name, fullAddress) {
+  function inviteSvg(name, fullAddress, companions, qrData) {
     const safeName = name.replace(/[&<>"']/g, (character) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
     })[character]);
@@ -287,11 +288,18 @@
       <text x="540" y="1144" text-anchor="middle" fill="#8b7044" font-family="Arial,sans-serif" font-size="17" letter-spacing="3">PRESENÇA CONFIRMADA</text>
       <text x="540" y="1190" text-anchor="middle" fill="#85858b" font-family="Arial,sans-serif" font-size="16">Podes partilhar este convite com a tua família.</text>
       <text x="540" y="1250" text-anchor="middle" fill="#a2a0a0" font-family="Arial,sans-serif" font-size="13" letter-spacing="3">YE · 22.12.2026</text>
+      <text x="540" y="1010" text-anchor="middle" fill="#8b7044" font-family="Arial,sans-serif" font-size="16" letter-spacing="2">PRESENCA CONFIRMADA · ACOMPANHANTES: ${companions}</text>
+      <image x="820" y="1100" width="120" height="120" href="${qrData}"/>
+      <text x="880" y="1240" text-anchor="middle" fill="#8b7044" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">QR ENTRADA</text>
     </svg>`;
   }
 
-  async function personalInvitePng(name, fullAddress) {
-    const svgBlob = new Blob([inviteSvg(name, fullAddress)], { type: 'image/svg+xml;charset=utf-8' });
+  async function personalInvitePng(name, fullAddress, companions, ticketCode) {
+    const qrResponse = await fetch(`/api/ticket-qr?code=${encodeURIComponent(ticketCode)}`, { cache: 'no-store' });
+    if (!qrResponse.ok) throw new Error('QR unavailable.');
+    const qrSvg = await qrResponse.text();
+    const qrData = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(qrSvg)))}`;
+    const svgBlob = new Blob([inviteSvg(name, fullAddress, companions, qrData)], { type: 'image/svg+xml;charset=utf-8' });
     const svgUrl = URL.createObjectURL(svgBlob);
     try {
       const image = new Image();
@@ -312,9 +320,9 @@
     return name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 40) || 'convidado';
   }
 
-  async function downloadPersonalInvite(name, fullAddress) {
+  async function downloadPersonalInvite(name, fullAddress, companions, ticketCode) {
     try {
-      const png = await personalInvitePng(name, fullAddress);
+      const png = await personalInvitePng(name, fullAddress, companions, ticketCode);
       if (!png) throw new Error('Não foi possível preparar a imagem.');
       const url = URL.createObjectURL(png);
       const link = document.createElement('a');
@@ -326,14 +334,14 @@
     } catch { announce('Não foi possível preparar a imagem neste dispositivo.'); }
   }
 
-  async function sharePersonalInvite(name, fullAddress) {
+  async function sharePersonalInvite(name, fullAddress, companions, ticketCode) {
     const shareData = {
       title: `Convite pessoal de ${name} · YE`,
       text: `A presença de ${name} está confirmada para YE — Private Experience. 22 de dezembro de 2026, às 16:00, em Kilamba, Luanda.`,
       url: invitationUrl(),
     };
     try {
-      const png = await personalInvitePng(name, fullAddress);
+      const png = await personalInvitePng(name, fullAddress, companions, ticketCode);
       const file = png && new File([png], `convite-ye-${nameFilePart(name)}.png`, { type: 'image/png' });
       if (navigator.share && file && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ title: shareData.title, text: shareData.text, files: [file] });
@@ -347,7 +355,7 @@
     }
   }
 
-  function showPersonalInvite(name, fullAddress) {
+  function showPersonalInvite(name, fullAddress, companions, ticketCode) {
     const card = document.createElement('article');
     card.className = 'personal-invite';
     const paper = document.createElement('div');
@@ -387,27 +395,33 @@
     const city = document.createElement('span');
     city.textContent = 'Kilamba · Luanda · Angola';
     location.append(place, address, city);
-    body.append(overline, title, guest, copy, date, location);
+    const qrWrap = document.createElement('div'); qrWrap.className = 'personal-invite-qr';
+    const qrImage = document.createElement('img'); qrImage.alt = 'QR pessoal para check-in'; qrImage.width = 116; qrImage.height = 116;
+    qrImage.src = `/api/ticket-qr?code=${encodeURIComponent(ticketCode)}`;
+    const qrLabel = document.createElement('span'); qrLabel.textContent = 'QR DE ENTRADA'; qrWrap.append(qrImage, qrLabel);
+    body.append(overline, title, guest, copy, date, location, qrWrap);
     const footer = document.createElement('footer');
     footer.className = 'personal-invite-footer';
     const attendance = document.createElement('strong');
     attendance.textContent = 'PRESENÇA CONFIRMADA';
     const familyCopy = document.createElement('span');
     familyCopy.textContent = 'Podes partilhar este convite com a tua família.';
+    const companionCopy = document.createElement('span');
+    companionCopy.textContent = `Acompanhantes: ${companions}`;
     const signature = document.createElement('small');
     signature.textContent = 'YE · 22.12.2026';
-    footer.append(attendance, familyCopy, signature);
+    footer.append(attendance, companionCopy, familyCopy, signature);
     paper.append(masthead, divider, body, footer);
     const actions = document.createElement('div');
     actions.className = 'personal-invite-actions';
     const shareButton = document.createElement('button');
     shareButton.type = 'button'; shareButton.className = 'personal-invite-share';
     shareButton.textContent = 'PARTILHAR CONVITE';
-    shareButton.addEventListener('click', () => sharePersonalInvite(name, fullAddress));
+    shareButton.addEventListener('click', () => sharePersonalInvite(name, fullAddress, companions, ticketCode));
     const saveButton = document.createElement('button');
     saveButton.type = 'button'; saveButton.className = 'personal-invite-save';
     saveButton.textContent = 'GUARDAR';
-    saveButton.addEventListener('click', () => downloadPersonalInvite(name, fullAddress));
+    saveButton.addEventListener('click', () => downloadPersonalInvite(name, fullAddress, companions, ticketCode));
     const maps = document.createElement('a');
     maps.className = 'personal-invite-save personal-invite-directions';
     maps.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
@@ -453,7 +467,7 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Não foi possível registar a resposta.');
       form.hidden = true;
-      if (selectedAttendance === 'yes') showPersonalInvite(name, data.invite.address);
+      if (selectedAttendance === 'yes') showPersonalInvite(name, data.invite.address, data.invite.companions ?? companions, data.invite.ticketCode);
       else {
         result.replaceChildren();
         result.textContent = data.message || 'Resposta registada. Obrigado por responderes.';
