@@ -49,12 +49,13 @@ export async function POST(request) {
     return json({ error: 'Indica um número válido de acompanhantes.' }, 400);
   }
 
-  const record = { name, attending: payload.attending, companions: payload.attending ? companions : 0, created_at: new Date().toISOString() };
+  const id = randomUUID();
+  const record = { name, attending: payload.attending, companions: payload.attending ? companions : 0, created_at: new Date().toISOString(), checked_in: false, ...(payload.attending ? { ticket_code: id } : {}) };
   try {
-    await put(`rsvps/${randomUUID()}.json`, JSON.stringify(record), {
+    await put(`rsvps/${id}.json`, JSON.stringify(record), {
       access: 'private', contentType: 'application/json', addRandomSuffix: false,
     });
-    return json({ ok: true, message: 'Resposta registada. Obrigado por responderes.', ...(payload.attending ? { invite: { address: fullAddress } } : {}) }, 201);
+    return json({ ok: true, message: 'Resposta registada. Obrigado por responderes.', ...(payload.attending ? { invite: { address: fullAddress, ticketCode: id, attending: true, companions: record.companions } } : { invite: { attending: false, companions: 0 } }) }, 201);
   } catch {
     return json({ error: 'O serviço está temporariamente indisponível. A resposta não foi registada.' }, 502);
   }

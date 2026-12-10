@@ -62,7 +62,7 @@ export async function GET(request) {
           if (!result?.stream) return null;
           const record = JSON.parse(await new Response(result.stream).text());
           if (typeof record.name !== 'string' || typeof record.attending !== 'boolean') return null;
-          return { id: blob.pathname, name: record.name, attending: record.attending, companions: Number.isInteger(record.companions) ? record.companions : 0, created_at: record.created_at || blob.uploadedAt, updated_at: record.updated_at || null, history: Array.isArray(record.history) ? record.history.slice(-20) : [] };
+          return { id: blob.pathname, name: record.name, attending: record.attending, companions: Number.isInteger(record.companions) ? record.companions : 0, created_at: record.created_at || blob.uploadedAt, updated_at: record.updated_at || null, checked_in: record.checked_in === true, checked_in_at: record.checked_in_at || null, history: Array.isArray(record.history) ? record.history.slice(-20) : [] };
         } catch { return null; }
       }));
       guests.push(...batch.filter(Boolean));
@@ -72,6 +72,31 @@ export async function GET(request) {
     return json({ guests });
   } catch {
     return json({ error: 'Não foi possível carregar as confirmações.' }, 502);
+  }
+}
+
+export async function POST(request) {
+  if (request.method !== 'POST') return json({ error: 'Método não permitido.' }, 405);
+  if (!serviceReady()) return json({ error: 'A área do anfitrião ainda não foi configurada.' }, 503);
+  if (!validAdminSession(request)) return json({ error: 'Sessão do anfitrião inválida ou expirada.' }, 401);
+  if (!sameOrigin(request)) return json({ error: 'Origem não autorizada.' }, 403);
+  let payload;
+  try { payload = await requestPayload(request); } catch (error) { return json({ error: error.message }, 400); }
+  const code = typeof payload.code === 'string' ? payload.code.trim() : '';
+  if (payload.action !== 'checkin' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)) return json({ error: 'Código de entrada inválido.' }, 400);
+  const pathname = `rsvps/${code}.json`;
+  try {
+    const current = await readRecord(pathname);
+    if (!current || current.record.ticket_code !== code || current.record.attending !== true) return json({ error: 'Convite não encontrado ou sem presença confirmada.' }, 404);
+    if (current.record.checked_in === true) return json({ ok: true, alreadyCheckedIn: true, name: current.record.name, companions: current.record.companions || 0, checked_in_at: current.record.checked_in_at || null });
+    const checkedInAt = new Date().toISOString();
+    const history = Array.isArray(current.record.history) ? current.record.history : [];
+    const record = { ...current.record, checked_in: true, checked_in_at: checkedInAt, history: [...history, { at: checkedInAt, changes: ['entrada confirmada'] }].slice(-20) };
+    await put(pathname, JSON.stringify(record), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, ifMatch: current.blob.etag });
+    return json({ ok: true, alreadyCheckedIn: false, name: record.name, companions: record.companions || 0, checked_in_at: checkedInAt });
+  } catch (error) {
+    if (error?.name === 'BlobPreconditionFailedError') return json({ error: 'O estado deste convite mudou. Procura novamente.' }, 409);
+    return json({ error: 'Não foi possível registar a entrada.' }, 502);
   }
 }
 
